@@ -1,0 +1,7 @@
+node papyrus.js --ago -m 10
+node papyrus.js --ago -m 10 --questions
+
+node papyrus.js --today
+node papyrus.js --today --questions
+
+node papyrus.js --generate-toc

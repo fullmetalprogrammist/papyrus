@@ -268,8 +268,58 @@
 </header>
 <ul>
 <li>Вот эту ссылку главное не просрать
-https://use-the-index-luke.com/sql/anatomy</li>
+https://use-the-index-luke.com/sql/anatomy
+<ul>
+<li>Не такая уж она золотая на самом деле, хотя отдельные вещи хорошо
+рассказаны.</li>
+</ul></li>
 </ul>
+<h1 id="организация-данных">Организация данных</h1>
+<ul>
+<li><code>Таблица</code> - это набор <code>страниц</code>.
+<ul>
+<li>У каждой страницы есть <code>номер</code>.</li>
+</ul></li>
+<li><code>Строки</code> хранятся внутри страниц.
+<ul>
+<li>Строки имеют разную длину. Хотя все строки в таблице имеют
+одинаковый формат, но из-за того что в них хранятся разные данные, длина
+строк получается разная.</li>
+</ul></li>
+<li>В начале каждой страницы находится <code>массив указателей</code> на
+строки, которые в этой странице хранятся.
+<ul>
+<li>Указатели имеют формат <code>смещение + длина строки</code>.
+<ul>
+<li>Смещение указывается от начала страницы.</li>
+</ul></li>
+<li>Список указателей располагается в начале страницы, а строки
+добавляются от конца страницы. Т.о. свободное место страницы -
+посередине, между указателями и строками.</li>
+</ul></li>
+<li><code>ctid</code> - это адрес строки в формате <strong>номер
+страницы</strong> + <strong>слот указателя</strong>
+<ul>
+<li>Именно ctid хранится в индексе, что позволяет выйти точно на нужную
+строку.</li>
+</ul></li>
+</ul>
+<p>TODO: мб картинку нарисовать</p>
+<blockquote>
+<ul>
+<li><a href="01a2550b-700a-797f-b0f0-b1fafe87899e"><span class="emoji"
+data-emoji="question">❓</span></a> Таблица, строка, страница - как
+связаны?</li>
+<li><a href="01a2550b-82f5-7fe1-839f-74172ff16946"><span class="emoji"
+data-emoji="question">❓</span></a> Указатели на строки, сами строки -
+как хранятся внутри страницы?</li>
+<li><a href="01a2550b-9631-7459-a29b-9831a245622a"><span class="emoji"
+data-emoji="question">❓</span></a> Из чего состоит указатель на
+строку?</li>
+<li><a href="01a2550b-a55f-712c-9a18-75d93e40f06b"><span class="emoji"
+data-emoji="question">❓</span></a> Что такое ctid?</li>
+</ul>
+</blockquote>
 <h1 id="что-такое-индекс">Что такое индекс</h1>
 <ul>
 <li><p><code>Индекс</code> - это специальная структура данных для
@@ -328,76 +378,60 @@ https://use-the-index-luke.com/sql/anatomy</li>
 <h2 id="селективность-и-кардинальность">Селективность и
 кардинальность</h2>
 <ul>
-<li><span class="emoji" data-emoji="question">❓</span> Что такое
-селективность и кардинальность?</li>
-<li><code>Кардинальность</code> - это количество уникальных значений в
-столбце
+<li><p><span class="emoji" data-emoji="question">❓</span> Что такое
+селективность и кардинальность?</p></li>
+<li><p><code>Селективность</code> (“избирательность”, если так
+переводить, то становится все понятно) - характеристика, которая
+показывает, какая <em>доля</em> строк выбирается. Если выбирается мало
+строк, говорят что селективность высокая (“высокая избирательность”).
+Если выбирается много строк, то селективность низкая (“низкая
+избирательность”).</p>
 <ul>
-<li>Например, в поле пол может быть только “М” и “Ж” - кардинальность
-всегда равна 2. А в поле телефон - смотря сколько уникальных телефонов.
-Теоретически, все телефоны уникальны, значит кардинальность потенциально
-равна N (столько же, сколько строк в таблице).</li>
-<li>У primary key кардинальность всегда равна N.</li>
+<li>Вычисляется по формуле
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>с</mi><mi>е</mi><mi>л</mi><mi>е</mi><mi>к</mi><mi>т</mi><mi>и</mi><mi>в</mi><mi>н</mi><mi>о</mi><mi>с</mi><mi>т</mi><mi>ь</mi><mo>=</mo><mfrac><mrow><mi>с</mi><mi>т</mi><mi>р</mi><mi>о</mi><mi>к</mi><mi>В</mi><mi>ы</mi><mi>б</mi><mi>р</mi><mi>а</mi><mi>н</mi><mi>о</mi></mrow><mrow><mi>с</mi><mi>т</mi><mi>р</mi><mi>о</mi><mi>к</mi><mi>В</mi><mi>с</mi><mi>е</mi><mi>г</mi><mi>о</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">селективность = \frac{строкВыбрано}{строкВсего}</annotation></semantics></math></li>
 </ul></li>
-<li><code>Селективность</code> - это мера уникальности значений в
-столбце / комбинации столбцов
+<li><p><code>Кардинальность</code> - это “количество”. Количество
+чего:</p>
 <ul>
-<li>Много уникальных значений - высокая селективность - хорошо</li>
-<li>Мало уникальных значений - низкая селективность - плохо</li>
+<li>Кардинальность таблицы 100k - количество строк в таблице 100k.</li>
+<li>Кардинальность результата 20 - количество строк, который вернул
+запрос, равно 20.</li>
+<li>Кардинальность столбца 4 - количество <em>уникальных</em> значений в
+столбце 4.</li>
 </ul></li>
-<li>Селективность можно выразить числом, по формуле</li>
+<li><p>Селективность применяется чаще всего к условию (where) и
+показывает, какая доля строк выбирается в запросе при этом
+условии.</p></li>
 </ul>
-<pre><code>кардинальность \ общее количество записей</code></pre>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">select</span> <span class="op">*</span> <span class="kw">from</span> employees</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">where</span> last_name <span class="op">=</span> <span class="st">&#39;Smith&#39;</span></span></code></pre></div>
 <ul>
-<li>Диапазон получается от 0 до 1
-<ul>
-<li>Чем ближе к 1, тем соответственно лучше (высокая селективность)</li>
-</ul></li>
-<li>Например, поле “пол” кардинальность равна 2
-<ul>
-<li>На 100_000 записей селективность составит
-<code>2 \ 100_000 = 0.00002</code></li>
-</ul></li>
-<li>Поле “автор” допустим имеет кардинальность 1000
-<ul>
-<li>Его селективность <code>1_000 \ 100_000 = 0.01</code></li>
-</ul></li>
-<li>У кого значение выше, у того значит выше селективность, значит это
-поле лучше подходит для индекса
-<ul>
-<li><code>"автор" (0.01) &gt; "пол" (0.00002)</code>, поэтому “автор”
-лучше подходит для индекса</li>
-</ul></li>
-<li>Иногда результат умножают на 100%, чтобы получить результат в
-процентах</li>
-<li>id - идеальная селективность (1), абсолютно уникальные значения
-<ul>
-<li>поэтому по id все СУБД обычно сами автоматически делают индекс</li>
-</ul></li>
+<li>Если в компании 30_000 сотрудников, из них 150 Смитов, то
+селективность этого условия 150 / 30_000 = 0.005</li>
 </ul>
 <h2 id="почему-низкая-селективность---плохо-для-индекса">Почему низкая
 селективность - плохо для индекса</h2>
 <ul>
-<li>Поиск данных связан с чтением с диска.</li>
-<li>Технически чтение бывает <code>последовательным</code> и
-<code>произвольным</code>.
+<li><p><span class="emoji" data-emoji="question">❓</span> Почему низкая
+селективность - это плохо для индекса?</p></li>
+<li><p>Выбор данных связан с чтением с диска.</p></li>
+<li><p>Технически чтение бывает <code>последовательным</code> и
+<code>произвольным</code>.</p>
 <ul>
 <li>Последовательное чтение - это когда блоки диска читаются друг за
 другом.</li>
 <li>Произвольное чтение - это когда блоки читаются то из одного места
 диска, то из другого (<code>"прыжки"</code>).</li>
-<li>Технически последовательное чтение быстрее.</li>
+<li>Технически последовательное чтение быстрее. Т.е., условно говоря,
+последовательно прочитать 1000 записей может быть быстрее, чем
+произвольно прочитать 50 записей.</li>
 </ul></li>
-<li>Если селективность низкая, значит по индексу невозможно найти одну
-конкретную строку или хотя бы сузить поиск до небольшого количества (по
-сравнению с общим количеством строк).
-<ul>
-<li>Значит индекс вернет много ключей, и значит чтобы получить по ним
-данные, придется сделать много “прыжков” к таблице. Так что по итогу
-может оказаться что просто перебрать строки одну за другой в таблице
-безо всяких индексов будет быстрее, за счет того что последовательное
-чтение быстрее произвольного.</li>
-</ul></li>
+<li><p>Если селективность низкая, значит в индексе нам придется обойти
+много ключей. А чтобы получить по ключу данные, надо сделать “прыжок” к
+таблице. Много прыжков - много произвольного чтения. Так что по итогу
+может оказаться что последовательно перебрать строки одну за другой в
+таблице будет быстрее, чем прыгать от индекса к таблице.</p></li>
 </ul>
 <h3 id="пример-ищем-мужчин">Пример “Ищем мужчин”</h3>
 <ul>
@@ -515,7 +549,7 @@ alt="Устройство B-tree индекса" />
 <li>P.S. Технически ссылки организуются по-разному. Часто на картинках
 их рисуют отдельно от ключей. Обычно на таких рисунках ссылки
 располагаются между ключами и получается например 3 ключа и 4 ссылки,
-т.е. +1. Но я ебаться не стал, это и понимать труднее, и рисовать. По
+т.е. +1. Но я возиться не стал, это и понимать труднее, и рисовать. По
 сути это и не важно.
 <ul>
 <li>На этом рисунке ссылка от ключа <code>K</code> ведет на узел, в
@@ -1088,112 +1122,176 @@ class="sourceCode sql"><code class="sourceCode sql"><span id="cb16-1"><a href="#
 <ul>
 <li>какие еще у index есть приставки?</li>
 </ul>
+<h2 id="короткие-и-длинные-запросы">Короткие и длинные запросы</h2>
+<ul>
+<li>Короткий запрос - Домбровская, стр. 70</li>
+<li>Длинный запрос</li>
+</ul>
+<h2 id="об-индексах-на-on">Об индексах на ON</h2>
+<ul>
+<li>Индексы на столбцы, используемые в соединениях таблиц, хорошо
+увеличивают производительность</li>
+</ul>
+<h2 id="sargable">SARGABLE</h2>
+<ul>
+<li>SARGABLE запросы (Search ARGument ABLE) - стиль написания запросов,
+которые используют индексы? Можно один и тот же запрос написать “плохо”
+и “хорошо”:</li>
+</ul>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="kw">select</span> <span class="op">..</span>. <span class="kw">where</span> <span class="dt">Year</span>(myDate) <span class="op">=</span> <span class="dv">2008</span>  <span class="co">-- Плохо</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="kw">select</span> <span class="op">..</span>. <span class="kw">where</span> myDate <span class="op">&gt;=</span> <span class="st">&#39;01-01-2008&#39;</span> <span class="kw">and</span> myDate <span class="op">&lt;=</span> <span class="st">&#39;01-01-2009&#39;</span>  <span class="co">-- Хорошо</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="kw">select</span> <span class="op">..</span>. <span class="kw">where</span> SUBSTRING(DealerName, <span class="dv">4</span>) <span class="op">=</span> <span class="st">&#39;Ford&#39;</span>  <span class="co">-- Плохо</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="kw">select</span> <span class="op">..</span>. <span class="kw">where</span> DealerName <span class="kw">like</span> <span class="st">&#39;Ford%&#39;</span>  <span class="co">-- Хорошо</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="kw">select</span> <span class="op">..</span>. <span class="kw">where</span> DateDiff(mm, OrderDate, GetDate()) <span class="op">&gt;=</span> <span class="dv">30</span>  <span class="co">-- Плохо</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a><span class="kw">select</span> <span class="op">..</span>. <span class="kw">where</span> OrderDate <span class="op">&lt;</span> DateAdd(mm, <span class="op">-</span><span class="dv">30</span>, GetDate())  <span class="co">-- Хорошо</span></span></code></pre></div>
+<ul>
+<li><p>Как писать запросы, чтобы они были sargable</p>
+<ul>
+<li>Избегать в where применения функций / вычислений на индексированном
+столбце.</li>
+<li>Использовать сравнение непосредственно со столбцом, без оборачивания
+его в функцию.
+<ul>
+<li>Если очень надо использовать функцию, тогда надо создавать индекс по
+функции.</li>
+</ul></li>
+</ul></li>
+<li><p>TODO: а вот например DateAdd(mm, -30, GetDate()) будет
+вычисляться при сравнении каждой строки? Мб есть смысл в переменную
+предварительно загнать это выражение?</p></li>
+<li><p>TODO: а на group by нужны какие-то индексы?</p></li>
+<li><p>А order by как-то оптимизируется?</p></li>
+</ul>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="kw">select</span> <span class="op">..</span>. <span class="kw">from</span> users</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="kw">where</span> <span class="fu">UPPER</span>(email) <span class="op">=</span> <span class="st">&#39;johndoe@gmail.com&#39;</span></span></code></pre></div>
+<ul>
+<li>TODO: а тут обязательно индекс создавать</li>
+</ul>
+<h2 id="bind-variable">Bind variable</h2>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="kw">select</span> <span class="op">*</span> <span class="kw">from</span> orders <span class="kw">where</span> customer_id <span class="op">=</span> <span class="dv">1001</span>;</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="kw">select</span> <span class="op">*</span> <span class="kw">from</span> orders <span class="kw">where</span> customer_id <span class="op">=</span> <span class="dv">1002</span>;</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="kw">select</span> <span class="op">*</span> <span class="kw">from</span> orders <span class="kw">where</span> customer_id <span class="op">=</span> <span class="dv">1003</span>;</span></code></pre></div>
+<ul>
+<li>Для СУБД это три разных запроса.</li>
+<li>Улучшаем</li>
+</ul>
+<div class="sourceCode" id="cb24"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="kw">select</span> <span class="op">*</span> <span class="kw">from</span> orders <span class="kw">where</span> customer_id <span class="op">=</span> <span class="ch">:customer_id</span>:</span></code></pre></div>
+<ul>
+<li>Улучшение за счет того что СУБД может переиспользовать один и тот же
+план выполнения.</li>
+</ul>
 <h1 id="markus-запросы-на-создание-данных">Markus запросы на создание
 данных</h1>
 <h2 id="под-where-id-123-без-составного-ключа">Под where id = 123 без
 составного ключа</h2>
-<div class="sourceCode" id="cb21"><pre
-class="sourceCode sql"><code class="sourceCode sql"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> employees1 (</span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>   employee_id   <span class="dt">NUMERIC</span>       <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>   first_name    <span class="dt">VARCHAR</span>(<span class="dv">1000</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>   last_name     <span class="dt">VARCHAR</span>(<span class="dv">1000</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
-<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>   date_of_birth <span class="dt">DATE</span>                  ,</span>
-<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>   phone_number  <span class="dt">VARCHAR</span>(<span class="dv">1000</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
-<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>   junk          <span class="dt">CHAR</span>(<span class="dv">1000</span>)            ,</span>
-<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>   <span class="kw">CONSTRAINT</span> employees1_pk <span class="kw">PRIMARY</span> <span class="kw">KEY</span> (employee_id)</span>
-<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>);</span>
-<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">FUNCTION</span> random_string(minlen <span class="dt">NUMERIC</span>, maxlen <span class="dt">NUMERIC</span>)</span>
-<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>RETURNS <span class="dt">VARCHAR</span>(<span class="dv">1000</span>)</span>
-<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a><span class="kw">AS</span></span>
-<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a><span class="kw">DECLARE</span></span>
-<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a>  rv <span class="dt">VARCHAR</span>(<span class="dv">1000</span>) <span class="op">:=</span> <span class="st">&#39;&#39;</span>;</span>
-<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a>  i  <span class="dt">INTEGER</span> <span class="op">:=</span> <span class="dv">0</span>;</span>
-<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a>  len <span class="dt">INTEGER</span> <span class="op">:=</span> <span class="dv">0</span>;</span>
-<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span></span>
-<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a>  <span class="cf">IF</span> maxlen <span class="op">&lt;</span> <span class="dv">1</span> <span class="kw">OR</span> minlen <span class="op">&lt;</span> <span class="dv">1</span> <span class="kw">OR</span> maxlen <span class="op">&lt;</span> minlen <span class="cf">THEN</span></span>
-<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a>    <span class="kw">RETURN</span> rv;</span>
-<span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a>  <span class="cf">END</span> <span class="cf">IF</span>;</span>
-<span id="cb21-23"><a href="#cb21-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-24"><a href="#cb21-24" aria-hidden="true" tabindex="-1"></a>  len <span class="op">:=</span> <span class="fu">floor</span>(<span class="kw">random</span>()<span class="op">*</span>(maxlen<span class="op">-</span>minlen)) <span class="op">+</span> minlen;</span>
-<span id="cb21-25"><a href="#cb21-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-26"><a href="#cb21-26" aria-hidden="true" tabindex="-1"></a>  <span class="cf">FOR</span> i <span class="kw">IN</span> <span class="fl">1.</span>.<span class="fu">floor</span>(len) <span class="cf">LOOP</span></span>
-<span id="cb21-27"><a href="#cb21-27" aria-hidden="true" tabindex="-1"></a>    rv <span class="op">:=</span> rv <span class="op">||</span> <span class="fu">chr</span>(<span class="dv">97</span><span class="op">+</span><span class="fu">CAST</span>(<span class="kw">random</span>() <span class="op">*</span> <span class="dv">25</span> <span class="kw">AS</span> <span class="dt">INTEGER</span>));</span>
-<span id="cb21-28"><a href="#cb21-28" aria-hidden="true" tabindex="-1"></a>  <span class="cf">END</span> <span class="cf">LOOP</span>;</span>
-<span id="cb21-29"><a href="#cb21-29" aria-hidden="true" tabindex="-1"></a>  <span class="kw">RETURN</span> rv;</span>
-<span id="cb21-30"><a href="#cb21-30" aria-hidden="true" tabindex="-1"></a><span class="cf">END</span>;</span>
-<span id="cb21-31"><a href="#cb21-31" aria-hidden="true" tabindex="-1"></a>$$ LANGUAGE plpgsql;</span>
-<span id="cb21-32"><a href="#cb21-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-33"><a href="#cb21-33" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> employees1 (employee_id,  first_name,</span>
-<span id="cb21-34"><a href="#cb21-34" aria-hidden="true" tabindex="-1"></a>                       last_name,    date_of_birth, </span>
-<span id="cb21-35"><a href="#cb21-35" aria-hidden="true" tabindex="-1"></a>                       phone_number, junk)</span>
-<span id="cb21-36"><a href="#cb21-36" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> GENERATE_SERIES</span>
-<span id="cb21-37"><a href="#cb21-37" aria-hidden="true" tabindex="-1"></a>     , <span class="fu">initcap</span>(<span class="fu">lower</span>(random_string(<span class="dv">2</span>, <span class="dv">8</span>)))</span>
-<span id="cb21-38"><a href="#cb21-38" aria-hidden="true" tabindex="-1"></a>     , <span class="fu">initcap</span>(<span class="fu">lower</span>(random_string(<span class="dv">2</span>, <span class="dv">8</span>)))</span>
-<span id="cb21-39"><a href="#cb21-39" aria-hidden="true" tabindex="-1"></a>     , <span class="fu">CURRENT_DATE</span> <span class="op">-</span> <span class="fu">CAST</span>(<span class="fu">floor</span>(<span class="kw">random</span>() <span class="op">*</span> <span class="dv">365</span> <span class="op">*</span> <span class="dv">10</span> <span class="op">+</span> <span class="dv">40</span> <span class="op">*</span> <span class="dv">365</span>) <span class="kw">AS</span> <span class="dt">NUMERIC</span>) <span class="op">*</span> <span class="dt">INTERVAL</span> <span class="st">&#39;1 DAY&#39;</span></span>
-<span id="cb21-40"><a href="#cb21-40" aria-hidden="true" tabindex="-1"></a>     , <span class="fu">CAST</span>(<span class="fu">floor</span>(<span class="kw">random</span>() <span class="op">*</span> <span class="dv">9000</span> <span class="op">+</span> <span class="dv">1000</span>) <span class="kw">AS</span> <span class="dt">NUMERIC</span>)</span>
-<span id="cb21-41"><a href="#cb21-41" aria-hidden="true" tabindex="-1"></a>     , <span class="st">&#39;junk&#39;</span></span>
-<span id="cb21-42"><a href="#cb21-42" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> GENERATE_SERIES(<span class="dv">1</span>, <span class="dv">1000</span>);</span>
-<span id="cb21-43"><a href="#cb21-43" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-44"><a href="#cb21-44" aria-hidden="true" tabindex="-1"></a><span class="kw">UPDATE</span> employees1 </span>
-<span id="cb21-45"><a href="#cb21-45" aria-hidden="true" tabindex="-1"></a>   <span class="kw">SET</span> first_name<span class="op">=</span><span class="st">&#39;MARKUS&#39;</span>, </span>
-<span id="cb21-46"><a href="#cb21-46" aria-hidden="true" tabindex="-1"></a>       last_name<span class="op">=</span><span class="st">&#39;WINAND&#39;</span></span>
-<span id="cb21-47"><a href="#cb21-47" aria-hidden="true" tabindex="-1"></a> <span class="kw">WHERE</span> employee_id<span class="op">=</span><span class="dv">123</span>;</span></code></pre></div>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> employees1 (</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>   employee_id   <span class="dt">NUMERIC</span>       <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>   first_name    <span class="dt">VARCHAR</span>(<span class="dv">1000</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>   last_name     <span class="dt">VARCHAR</span>(<span class="dv">1000</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>   date_of_birth <span class="dt">DATE</span>                  ,</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>   phone_number  <span class="dt">VARCHAR</span>(<span class="dv">1000</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>   junk          <span class="dt">CHAR</span>(<span class="dv">1000</span>)            ,</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>   <span class="kw">CONSTRAINT</span> employees1_pk <span class="kw">PRIMARY</span> <span class="kw">KEY</span> (employee_id)</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>);</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">FUNCTION</span> random_string(minlen <span class="dt">NUMERIC</span>, maxlen <span class="dt">NUMERIC</span>)</span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>RETURNS <span class="dt">VARCHAR</span>(<span class="dv">1000</span>)</span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a><span class="kw">AS</span></span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a><span class="kw">DECLARE</span></span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a>  rv <span class="dt">VARCHAR</span>(<span class="dv">1000</span>) <span class="op">:=</span> <span class="st">&#39;&#39;</span>;</span>
+<span id="cb25-17"><a href="#cb25-17" aria-hidden="true" tabindex="-1"></a>  i  <span class="dt">INTEGER</span> <span class="op">:=</span> <span class="dv">0</span>;</span>
+<span id="cb25-18"><a href="#cb25-18" aria-hidden="true" tabindex="-1"></a>  len <span class="dt">INTEGER</span> <span class="op">:=</span> <span class="dv">0</span>;</span>
+<span id="cb25-19"><a href="#cb25-19" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span></span>
+<span id="cb25-20"><a href="#cb25-20" aria-hidden="true" tabindex="-1"></a>  <span class="cf">IF</span> maxlen <span class="op">&lt;</span> <span class="dv">1</span> <span class="kw">OR</span> minlen <span class="op">&lt;</span> <span class="dv">1</span> <span class="kw">OR</span> maxlen <span class="op">&lt;</span> minlen <span class="cf">THEN</span></span>
+<span id="cb25-21"><a href="#cb25-21" aria-hidden="true" tabindex="-1"></a>    <span class="kw">RETURN</span> rv;</span>
+<span id="cb25-22"><a href="#cb25-22" aria-hidden="true" tabindex="-1"></a>  <span class="cf">END</span> <span class="cf">IF</span>;</span>
+<span id="cb25-23"><a href="#cb25-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-24"><a href="#cb25-24" aria-hidden="true" tabindex="-1"></a>  len <span class="op">:=</span> <span class="fu">floor</span>(<span class="kw">random</span>()<span class="op">*</span>(maxlen<span class="op">-</span>minlen)) <span class="op">+</span> minlen;</span>
+<span id="cb25-25"><a href="#cb25-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-26"><a href="#cb25-26" aria-hidden="true" tabindex="-1"></a>  <span class="cf">FOR</span> i <span class="kw">IN</span> <span class="fl">1.</span>.<span class="fu">floor</span>(len) <span class="cf">LOOP</span></span>
+<span id="cb25-27"><a href="#cb25-27" aria-hidden="true" tabindex="-1"></a>    rv <span class="op">:=</span> rv <span class="op">||</span> <span class="fu">chr</span>(<span class="dv">97</span><span class="op">+</span><span class="fu">CAST</span>(<span class="kw">random</span>() <span class="op">*</span> <span class="dv">25</span> <span class="kw">AS</span> <span class="dt">INTEGER</span>));</span>
+<span id="cb25-28"><a href="#cb25-28" aria-hidden="true" tabindex="-1"></a>  <span class="cf">END</span> <span class="cf">LOOP</span>;</span>
+<span id="cb25-29"><a href="#cb25-29" aria-hidden="true" tabindex="-1"></a>  <span class="kw">RETURN</span> rv;</span>
+<span id="cb25-30"><a href="#cb25-30" aria-hidden="true" tabindex="-1"></a><span class="cf">END</span>;</span>
+<span id="cb25-31"><a href="#cb25-31" aria-hidden="true" tabindex="-1"></a>$$ LANGUAGE plpgsql;</span>
+<span id="cb25-32"><a href="#cb25-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-33"><a href="#cb25-33" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> employees1 (employee_id,  first_name,</span>
+<span id="cb25-34"><a href="#cb25-34" aria-hidden="true" tabindex="-1"></a>                       last_name,    date_of_birth, </span>
+<span id="cb25-35"><a href="#cb25-35" aria-hidden="true" tabindex="-1"></a>                       phone_number, junk)</span>
+<span id="cb25-36"><a href="#cb25-36" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> GENERATE_SERIES</span>
+<span id="cb25-37"><a href="#cb25-37" aria-hidden="true" tabindex="-1"></a>     , <span class="fu">initcap</span>(<span class="fu">lower</span>(random_string(<span class="dv">2</span>, <span class="dv">8</span>)))</span>
+<span id="cb25-38"><a href="#cb25-38" aria-hidden="true" tabindex="-1"></a>     , <span class="fu">initcap</span>(<span class="fu">lower</span>(random_string(<span class="dv">2</span>, <span class="dv">8</span>)))</span>
+<span id="cb25-39"><a href="#cb25-39" aria-hidden="true" tabindex="-1"></a>     , <span class="fu">CURRENT_DATE</span> <span class="op">-</span> <span class="fu">CAST</span>(<span class="fu">floor</span>(<span class="kw">random</span>() <span class="op">*</span> <span class="dv">365</span> <span class="op">*</span> <span class="dv">10</span> <span class="op">+</span> <span class="dv">40</span> <span class="op">*</span> <span class="dv">365</span>) <span class="kw">AS</span> <span class="dt">NUMERIC</span>) <span class="op">*</span> <span class="dt">INTERVAL</span> <span class="st">&#39;1 DAY&#39;</span></span>
+<span id="cb25-40"><a href="#cb25-40" aria-hidden="true" tabindex="-1"></a>     , <span class="fu">CAST</span>(<span class="fu">floor</span>(<span class="kw">random</span>() <span class="op">*</span> <span class="dv">9000</span> <span class="op">+</span> <span class="dv">1000</span>) <span class="kw">AS</span> <span class="dt">NUMERIC</span>)</span>
+<span id="cb25-41"><a href="#cb25-41" aria-hidden="true" tabindex="-1"></a>     , <span class="st">&#39;junk&#39;</span></span>
+<span id="cb25-42"><a href="#cb25-42" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> GENERATE_SERIES(<span class="dv">1</span>, <span class="dv">1000</span>);</span>
+<span id="cb25-43"><a href="#cb25-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-44"><a href="#cb25-44" aria-hidden="true" tabindex="-1"></a><span class="kw">UPDATE</span> employees1 </span>
+<span id="cb25-45"><a href="#cb25-45" aria-hidden="true" tabindex="-1"></a>   <span class="kw">SET</span> first_name<span class="op">=</span><span class="st">&#39;MARKUS&#39;</span>, </span>
+<span id="cb25-46"><a href="#cb25-46" aria-hidden="true" tabindex="-1"></a>       last_name<span class="op">=</span><span class="st">&#39;WINAND&#39;</span></span>
+<span id="cb25-47"><a href="#cb25-47" aria-hidden="true" tabindex="-1"></a> <span class="kw">WHERE</span> employee_id<span class="op">=</span><span class="dv">123</span>;</span></code></pre></div>
 <h2 id="под-where-id-и-подкомпания_id">Под where id и
 подкомпания_id</h2>
-<div class="sourceCode" id="cb22"><pre
-class="sourceCode sql"><code class="sourceCode sql"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> employees2 (</span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>   employee_id   <span class="dt">NUMERIC</span>       <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>   first_name    <span class="dt">VARCHAR</span>(<span class="dv">1000</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>   last_name     <span class="dt">VARCHAR</span>(<span class="dv">1000</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>   date_of_birth <span class="dt">DATE</span>                  ,</span>
-<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>   phone_number  <span class="dt">VARCHAR</span>(<span class="dv">1000</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
-<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>   junk          <span class="dt">CHAR</span>(<span class="dv">1000</span>)            ,</span>
-<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>   <span class="kw">CONSTRAINT</span> employees2_pk <span class="kw">PRIMARY</span> <span class="kw">KEY</span> (employee_id)</span>
-<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>);</span>
-<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> employees2 (employee_id,  first_name,</span>
-<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>                       last_name,    date_of_birth, </span>
-<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>                       phone_number, junk)</span>
-<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> GENERATE_SERIES</span>
-<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a>     , <span class="fu">initcap</span>(<span class="fu">lower</span>(random_string(<span class="dv">2</span>, <span class="dv">8</span>)))</span>
-<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a>     , <span class="fu">initcap</span>(<span class="fu">lower</span>(random_string(<span class="dv">2</span>, <span class="dv">8</span>)))</span>
-<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a>     , <span class="fu">CURRENT_DATE</span> <span class="op">-</span> <span class="fu">CAST</span>(<span class="fu">floor</span>(<span class="kw">random</span>() <span class="op">*</span> <span class="dv">365</span> <span class="op">*</span> <span class="dv">10</span> <span class="op">+</span> <span class="dv">40</span> <span class="op">*</span> <span class="dv">365</span>) <span class="kw">AS</span> <span class="dt">NUMERIC</span>) <span class="op">*</span> <span class="dt">INTERVAL</span> <span class="st">&#39;1 DAY&#39;</span></span>
-<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a>     , <span class="fu">CAST</span>(<span class="fu">floor</span>(<span class="kw">random</span>() <span class="op">*</span> <span class="dv">9000</span> <span class="op">+</span> <span class="dv">1000</span>) <span class="kw">AS</span> <span class="dt">NUMERIC</span>)</span>
-<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a>     , <span class="st">&#39;junk&#39;</span></span>
-<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> GENERATE_SERIES(<span class="dv">1</span>, <span class="dv">1000</span>);</span>
-<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-22"><a href="#cb22-22" aria-hidden="true" tabindex="-1"></a><span class="kw">UPDATE</span> employees2</span>
-<span id="cb22-23"><a href="#cb22-23" aria-hidden="true" tabindex="-1"></a>   <span class="kw">SET</span> first_name<span class="op">=</span><span class="st">&#39;MARKUS&#39;</span>, </span>
-<span id="cb22-24"><a href="#cb22-24" aria-hidden="true" tabindex="-1"></a>       last_name<span class="op">=</span><span class="st">&#39;WINAND&#39;</span></span>
-<span id="cb22-25"><a href="#cb22-25" aria-hidden="true" tabindex="-1"></a> <span class="kw">WHERE</span> employee_id<span class="op">=</span><span class="dv">123</span>;</span>
-<span id="cb22-26"><a href="#cb22-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-27"><a href="#cb22-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-28"><a href="#cb22-28" aria-hidden="true" tabindex="-1"></a><span class="kw">ALTER</span> <span class="kw">TABLE</span> employees2 <span class="kw">ADD</span> subsidiary_id <span class="dt">NUMERIC</span>;</span>
-<span id="cb22-29"><a href="#cb22-29" aria-hidden="true" tabindex="-1"></a><span class="kw">UPDATE</span>      employees2 <span class="kw">SET</span> subsidiary_id <span class="op">=</span> <span class="dv">30</span>;</span>
-<span id="cb22-30"><a href="#cb22-30" aria-hidden="true" tabindex="-1"></a><span class="kw">ALTER</span> <span class="kw">TABLE</span> employees2 <span class="kw">ALTER</span> <span class="kw">COLUMN</span> subsidiary_id <span class="kw">SET</span> <span class="kw">NOT</span> <span class="kw">NULL</span>;</span>
-<span id="cb22-31"><a href="#cb22-31" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-32"><a href="#cb22-32" aria-hidden="true" tabindex="-1"></a><span class="co">-- change the PK</span></span>
-<span id="cb22-33"><a href="#cb22-33" aria-hidden="true" tabindex="-1"></a><span class="kw">ALTER</span> <span class="kw">TABLE</span> employees2 <span class="kw">DROP</span> <span class="kw">CONSTRAINT</span> employees2_pk;</span>
-<span id="cb22-34"><a href="#cb22-34" aria-hidden="true" tabindex="-1"></a><span class="kw">ALTER</span> <span class="kw">TABLE</span> employees2 <span class="kw">ADD</span> <span class="kw">CONSTRAINT</span> employees2_pk</span>
-<span id="cb22-35"><a href="#cb22-35" aria-hidden="true" tabindex="-1"></a>      <span class="kw">PRIMARY</span> <span class="kw">KEY</span> (employee_id, subsidiary_id);</span>
-<span id="cb22-36"><a href="#cb22-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-37"><a href="#cb22-37" aria-hidden="true" tabindex="-1"></a><span class="co">-- generate more records (Very Big Company)</span></span>
-<span id="cb22-38"><a href="#cb22-38" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> employees2 (employee_id,  first_name,</span>
-<span id="cb22-39"><a href="#cb22-39" aria-hidden="true" tabindex="-1"></a>                       last_name,    date_of_birth, </span>
-<span id="cb22-40"><a href="#cb22-40" aria-hidden="true" tabindex="-1"></a>                       phone_number, subsidiary_id, junk)</span>
-<span id="cb22-41"><a href="#cb22-41" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> GENERATE_SERIES</span>
-<span id="cb22-42"><a href="#cb22-42" aria-hidden="true" tabindex="-1"></a>     , <span class="fu">initcap</span>(<span class="fu">lower</span>(random_string(<span class="dv">2</span>, <span class="dv">8</span>)))</span>
-<span id="cb22-43"><a href="#cb22-43" aria-hidden="true" tabindex="-1"></a>     , <span class="fu">initcap</span>(<span class="fu">lower</span>(random_string(<span class="dv">2</span>, <span class="dv">8</span>)))</span>
-<span id="cb22-44"><a href="#cb22-44" aria-hidden="true" tabindex="-1"></a>     , <span class="fu">CURRENT_DATE</span> <span class="op">-</span> <span class="fu">CAST</span>(<span class="fu">floor</span>(<span class="kw">random</span>() <span class="op">*</span> <span class="dv">365</span> <span class="op">*</span> <span class="dv">10</span> <span class="op">+</span> <span class="dv">40</span> <span class="op">*</span> <span class="dv">365</span>) <span class="kw">AS</span> <span class="dt">NUMERIC</span>) <span class="op">*</span> <span class="dt">INTERVAL</span> <span class="st">&#39;1 DAY&#39;</span></span>
-<span id="cb22-45"><a href="#cb22-45" aria-hidden="true" tabindex="-1"></a>     , <span class="fu">CAST</span>(<span class="fu">floor</span>(<span class="kw">random</span>() <span class="op">*</span> <span class="dv">9000</span> <span class="op">+</span> <span class="dv">1000</span>) <span class="kw">AS</span> <span class="dt">NUMERIC</span>)</span>
-<span id="cb22-46"><a href="#cb22-46" aria-hidden="true" tabindex="-1"></a>     , <span class="fu">CAST</span>(<span class="fu">floor</span>(<span class="kw">random</span>() <span class="op">*</span> (generate_series)<span class="op">/</span><span class="dv">9000</span><span class="op">*</span><span class="dv">29</span>) <span class="kw">AS</span> <span class="dt">NUMERIC</span>)</span>
-<span id="cb22-47"><a href="#cb22-47" aria-hidden="true" tabindex="-1"></a>     , <span class="st">&#39;junk&#39;</span></span>
-<span id="cb22-48"><a href="#cb22-48" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> GENERATE_SERIES(<span class="dv">1</span>, <span class="dv">9000</span>);</span></code></pre></div>
-<div class="sourceCode" id="cb23"><pre
-class="sourceCode sql"><code class="sourceCode sql"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">UNIQUE</span> <span class="kw">INDEX</span> employees2_pk</span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">ON</span> employees2 (employee_id, subsidiary_id)</span></code></pre></div>
+<div class="sourceCode" id="cb26"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> employees2 (</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>   employee_id   <span class="dt">NUMERIC</span>       <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>   first_name    <span class="dt">VARCHAR</span>(<span class="dv">1000</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>   last_name     <span class="dt">VARCHAR</span>(<span class="dv">1000</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>   date_of_birth <span class="dt">DATE</span>                  ,</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>   phone_number  <span class="dt">VARCHAR</span>(<span class="dv">1000</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>   junk          <span class="dt">CHAR</span>(<span class="dv">1000</span>)            ,</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>   <span class="kw">CONSTRAINT</span> employees2_pk <span class="kw">PRIMARY</span> <span class="kw">KEY</span> (employee_id)</span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>);</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> employees2 (employee_id,  first_name,</span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>                       last_name,    date_of_birth, </span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a>                       phone_number, junk)</span>
+<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> GENERATE_SERIES</span>
+<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a>     , <span class="fu">initcap</span>(<span class="fu">lower</span>(random_string(<span class="dv">2</span>, <span class="dv">8</span>)))</span>
+<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a>     , <span class="fu">initcap</span>(<span class="fu">lower</span>(random_string(<span class="dv">2</span>, <span class="dv">8</span>)))</span>
+<span id="cb26-17"><a href="#cb26-17" aria-hidden="true" tabindex="-1"></a>     , <span class="fu">CURRENT_DATE</span> <span class="op">-</span> <span class="fu">CAST</span>(<span class="fu">floor</span>(<span class="kw">random</span>() <span class="op">*</span> <span class="dv">365</span> <span class="op">*</span> <span class="dv">10</span> <span class="op">+</span> <span class="dv">40</span> <span class="op">*</span> <span class="dv">365</span>) <span class="kw">AS</span> <span class="dt">NUMERIC</span>) <span class="op">*</span> <span class="dt">INTERVAL</span> <span class="st">&#39;1 DAY&#39;</span></span>
+<span id="cb26-18"><a href="#cb26-18" aria-hidden="true" tabindex="-1"></a>     , <span class="fu">CAST</span>(<span class="fu">floor</span>(<span class="kw">random</span>() <span class="op">*</span> <span class="dv">9000</span> <span class="op">+</span> <span class="dv">1000</span>) <span class="kw">AS</span> <span class="dt">NUMERIC</span>)</span>
+<span id="cb26-19"><a href="#cb26-19" aria-hidden="true" tabindex="-1"></a>     , <span class="st">&#39;junk&#39;</span></span>
+<span id="cb26-20"><a href="#cb26-20" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> GENERATE_SERIES(<span class="dv">1</span>, <span class="dv">1000</span>);</span>
+<span id="cb26-21"><a href="#cb26-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-22"><a href="#cb26-22" aria-hidden="true" tabindex="-1"></a><span class="kw">UPDATE</span> employees2</span>
+<span id="cb26-23"><a href="#cb26-23" aria-hidden="true" tabindex="-1"></a>   <span class="kw">SET</span> first_name<span class="op">=</span><span class="st">&#39;MARKUS&#39;</span>, </span>
+<span id="cb26-24"><a href="#cb26-24" aria-hidden="true" tabindex="-1"></a>       last_name<span class="op">=</span><span class="st">&#39;WINAND&#39;</span></span>
+<span id="cb26-25"><a href="#cb26-25" aria-hidden="true" tabindex="-1"></a> <span class="kw">WHERE</span> employee_id<span class="op">=</span><span class="dv">123</span>;</span>
+<span id="cb26-26"><a href="#cb26-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-27"><a href="#cb26-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-28"><a href="#cb26-28" aria-hidden="true" tabindex="-1"></a><span class="kw">ALTER</span> <span class="kw">TABLE</span> employees2 <span class="kw">ADD</span> subsidiary_id <span class="dt">NUMERIC</span>;</span>
+<span id="cb26-29"><a href="#cb26-29" aria-hidden="true" tabindex="-1"></a><span class="kw">UPDATE</span>      employees2 <span class="kw">SET</span> subsidiary_id <span class="op">=</span> <span class="dv">30</span>;</span>
+<span id="cb26-30"><a href="#cb26-30" aria-hidden="true" tabindex="-1"></a><span class="kw">ALTER</span> <span class="kw">TABLE</span> employees2 <span class="kw">ALTER</span> <span class="kw">COLUMN</span> subsidiary_id <span class="kw">SET</span> <span class="kw">NOT</span> <span class="kw">NULL</span>;</span>
+<span id="cb26-31"><a href="#cb26-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-32"><a href="#cb26-32" aria-hidden="true" tabindex="-1"></a><span class="co">-- change the PK</span></span>
+<span id="cb26-33"><a href="#cb26-33" aria-hidden="true" tabindex="-1"></a><span class="kw">ALTER</span> <span class="kw">TABLE</span> employees2 <span class="kw">DROP</span> <span class="kw">CONSTRAINT</span> employees2_pk;</span>
+<span id="cb26-34"><a href="#cb26-34" aria-hidden="true" tabindex="-1"></a><span class="kw">ALTER</span> <span class="kw">TABLE</span> employees2 <span class="kw">ADD</span> <span class="kw">CONSTRAINT</span> employees2_pk</span>
+<span id="cb26-35"><a href="#cb26-35" aria-hidden="true" tabindex="-1"></a>      <span class="kw">PRIMARY</span> <span class="kw">KEY</span> (employee_id, subsidiary_id);</span>
+<span id="cb26-36"><a href="#cb26-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-37"><a href="#cb26-37" aria-hidden="true" tabindex="-1"></a><span class="co">-- generate more records (Very Big Company)</span></span>
+<span id="cb26-38"><a href="#cb26-38" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> employees2 (employee_id,  first_name,</span>
+<span id="cb26-39"><a href="#cb26-39" aria-hidden="true" tabindex="-1"></a>                       last_name,    date_of_birth, </span>
+<span id="cb26-40"><a href="#cb26-40" aria-hidden="true" tabindex="-1"></a>                       phone_number, subsidiary_id, junk)</span>
+<span id="cb26-41"><a href="#cb26-41" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> GENERATE_SERIES</span>
+<span id="cb26-42"><a href="#cb26-42" aria-hidden="true" tabindex="-1"></a>     , <span class="fu">initcap</span>(<span class="fu">lower</span>(random_string(<span class="dv">2</span>, <span class="dv">8</span>)))</span>
+<span id="cb26-43"><a href="#cb26-43" aria-hidden="true" tabindex="-1"></a>     , <span class="fu">initcap</span>(<span class="fu">lower</span>(random_string(<span class="dv">2</span>, <span class="dv">8</span>)))</span>
+<span id="cb26-44"><a href="#cb26-44" aria-hidden="true" tabindex="-1"></a>     , <span class="fu">CURRENT_DATE</span> <span class="op">-</span> <span class="fu">CAST</span>(<span class="fu">floor</span>(<span class="kw">random</span>() <span class="op">*</span> <span class="dv">365</span> <span class="op">*</span> <span class="dv">10</span> <span class="op">+</span> <span class="dv">40</span> <span class="op">*</span> <span class="dv">365</span>) <span class="kw">AS</span> <span class="dt">NUMERIC</span>) <span class="op">*</span> <span class="dt">INTERVAL</span> <span class="st">&#39;1 DAY&#39;</span></span>
+<span id="cb26-45"><a href="#cb26-45" aria-hidden="true" tabindex="-1"></a>     , <span class="fu">CAST</span>(<span class="fu">floor</span>(<span class="kw">random</span>() <span class="op">*</span> <span class="dv">9000</span> <span class="op">+</span> <span class="dv">1000</span>) <span class="kw">AS</span> <span class="dt">NUMERIC</span>)</span>
+<span id="cb26-46"><a href="#cb26-46" aria-hidden="true" tabindex="-1"></a>     , <span class="fu">CAST</span>(<span class="fu">floor</span>(<span class="kw">random</span>() <span class="op">*</span> (generate_series)<span class="op">/</span><span class="dv">9000</span><span class="op">*</span><span class="dv">29</span>) <span class="kw">AS</span> <span class="dt">NUMERIC</span>)</span>
+<span id="cb26-47"><a href="#cb26-47" aria-hidden="true" tabindex="-1"></a>     , <span class="st">&#39;junk&#39;</span></span>
+<span id="cb26-48"><a href="#cb26-48" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> GENERATE_SERIES(<span class="dv">1</span>, <span class="dv">9000</span>);</span></code></pre></div>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">UNIQUE</span> <span class="kw">INDEX</span> employees2_pk</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">ON</span> employees2 (employee_id, subsidiary_id)</span></code></pre></div>
 <h1 id="скуф">Скуф</h1>
 <p>TODO: тут надо все это пронейроверить и подразобраться получше</p>
 <h2 id="о-статистике">О статистике</h2>

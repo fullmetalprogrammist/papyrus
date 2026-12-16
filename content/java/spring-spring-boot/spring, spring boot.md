@@ -1,6 +1,4 @@
 ---
-key: spring-boot
-path: ["Spring"]
 title: "Spring, Spring Boot"
 ---
 

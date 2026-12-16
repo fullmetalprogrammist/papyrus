@@ -1,193 +1,220 @@
-* { 
-    box-sizing: border-box; 
-    margin: 0; 
-    padding: 0; 
+/* ============================================================
+   Базовые сбросы и типографика
+   ============================================================ */
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
 }
 
 body {
-    background-color: #eaeaea;
-    background-image:
-        radial-gradient(ellipse at 50% 50%,
-            transparent 40%, rgba(0,0,0,0.18) 100%),
-        repeating-linear-gradient(45deg,
-            rgba(0,0,0,0.10) 0 1px, transparent 1px 50px,
-            rgba(0,0,0,0.05) 50px 52px, transparent 52px 120px),
-        repeating-linear-gradient(0deg,
-            rgba(0,0,0,0.06) 0 1px, transparent 1px 90px),
-        radial-gradient(circle at 60% 30%,
-            rgba(255,255,255,0.9), transparent 50%),
-        linear-gradient(135deg, #f6f6f6, #d8d8d8 70%, #e0e0e0);
-    background-attachment: fixed;
-    background-blend-mode: normal, multiply, multiply, normal, normal;
-    color: #1a1a1a;
-    font-family: 'Courier New', monospace;
-    padding: 50px 30px;
-    min-height: 100vh;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #1e1e1e;
+    background: #f3f3f3;
 }
+
+
+/* ============================================================
+   Контейнер страницы
+   ============================================================ */
 
 .container {
-    max-width: 900px;
+    max-width: 720px;
     margin: 0 auto;
-    border: 1px solid #2a2a2a;
-    padding: 40px;
-    box-shadow:
-        0 0 30px rgba(0, 0, 0, 0.08),
-        inset 0 0 60px rgba(0, 0, 0, 0.03);
-    position: relative;
-    background: #f0f0f0;
+    padding: 20px 16px 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
-.container::before {
-    content: '> SECOND.BRAIN';
+
+/* ============================================================
+   Подпись страницы
+   ============================================================ */
+
+#topics-title {
+    margin: 0 0 16px;
+    font-size: 1.3em;
+    font-weight: 600;
+    color: #1e1e1e;
+    line-height: 1.3;
+    text-align: center;
+}
+
+
+/* ============================================================
+   Корень дерева тем
+   ============================================================ */
+
+#topics {
+    background: #ffffff;
+    border: 1px solid #dcdcdc;
+    border-radius: 2px;
+    padding: 6px 0;
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+}
+
+
+/* ============================================================
+   Список тем (все уровни)
+   ============================================================ */
+
+.topics-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.topics-list li {
+    margin: 0;
+    padding: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+/* Вложенный список: один шаг вложенности — 24px */
+.topics-list .topics-list {
+    margin-left: 24px;
+    padding-left: 0;
+    border-left: 1px solid #e0e0e0;
+    flex: 0 0 100%;
+    width: 100%;
+}
+
+/* Горизонтальная «полка» от направляющей к элементу */
+.topics-list .topics-list > li::before {
+    content: "";
     position: absolute;
-    top: -12px;
-    left: 20px;
-    background: #f0f0f0;
-    padding: 0 10px;
-    font-size: .8rem;
-    letter-spacing: 2px;
-    color: #6a6a6a;
+    left: -24px;
+    top: 16px;
+    width: 24px;
+    height: 1px;
+    background: #e0e0e0;
 }
 
-h1 {
-    font-size: 1.8rem;
-    font-weight: 400;
-    text-transform: uppercase;
-    letter-spacing: 3px;
-    margin-bottom: 40px;
-    padding-bottom: 20px;
-    border-bottom: 1px dashed #9a9a9a;
-    color: #141414;
+
+/* ============================================================
+   Кнопка сворачивания / разворачивания
+   ============================================================ */
+
+.topics-list .toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: transparent;
+    color: #6d6d6d;
+    cursor: pointer;
+    flex: 0 0 auto;
 }
 
-h1::before { 
-    content: '$ '; 
-    color: #6a6a6a; 
+.topics-list .toggle-btn:hover {
+    color: #0078d4;
 }
 
-h1 .cursor {
-    animation: blink 1.25s steps(1) infinite;
-    color: inherit;
-    font-weight: 400;
+.topics-list .toggle-btn .material-icons {
+    font-size: 18px;
+    line-height: 1;
 }
 
-/* Единая анимация для курсора в заголовке и для ссылок */
-@keyframes blink {
-    50% { opacity: 0; }
-}
 
-h2 {
-    font-size: 1.5rem;
-    text-transform: uppercase;
-    letter-spacing: 4px;
-    margin-bottom: 15px;
-    color: #4a4a4a;
-}
+/* ============================================================
+   Ссылки тем
+   ============================================================ */
 
-section { 
-    margin-bottom: 35px; 
-}
-
-/* Базовые стили списков */
-ul { 
-    list-style: none; 
-    font-size: 1.2rem; 
-}
-
-li { 
-    margin: 8px 0; 
-}
-
-/* Маркеры для первого уровня */
-li::before { 
-    content: '├─ '; 
-    color: #9a9a9a; 
-}
-
-li:last-child::before { 
-    content: '└─ '; 
-}
-
-/* Ссылки первого уровня */
-a {
-    color: #2a2a2a;
+.topics-list a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px 5px 10px;
+    color: #1e1e1e;
     text-decoration: none;
-    padding: 4px 8px;
-    transition: all .15s;
-    position: relative;
+    border-left: 2px solid transparent;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 1em;
+    line-height: 1.5;
+    flex: 1 1 auto;
+    min-width: 0;
 }
 
-a:hover {
-    background: #2a2a2a;
-    color: #e8e8e8;
+.topics-list a:hover {
+    background: #e8f1fb;
+    border-left-color: #0078d4;
 }
 
-/* Курсор-подчеркивание для ссылок первого уровня */
-a::after {
-    content: ' _';
-    animation: blink 1s infinite;
-    opacity: 0;
-    color: #6a6a6a;
+.topics-list a:active {
+    background: #cfe0f3;
 }
 
-a:hover::after {
-    opacity: 1;
-    color: #c4c4c4;
+.topics-list a:focus {
+    outline: 1px solid #0078d4;
+    outline-offset: -1px;
 }
 
-/* --- Стили для вложенных списков (второй уровень) --- */
 
-/* Контейнер вложенного списка */
-ul ul {
-    margin-top: 10px;
-    margin-left: 20px; /* Отступ всего блока подпунктов */
+/* ============================================================
+   Значки: папка у директории, документ у файла
+   ============================================================ */
+
+.topics-list a::before {
+    font-family: "Material Icons";
+    font-size: 20px;
+    line-height: 1;
+    color: #6d6d6d;
+    flex: 0 0 auto;
+    font-feature-settings: "liga";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
 }
 
-/* Элементы вложенного списка */
-ul ul li {
-    margin: 6px 0; /* Чуть меньше отступа между строками */
-    padding-left: 10px; /* Отступ для текста, чтобы он не наезжал на маркер */
+/* По умолчанию — документ (файл) */
+.topics-list a::before {
+    content: "description";
 }
 
-/* Маркеры вложенного списка (сдвинуты вправо) */
-ul ul li::before {
-    content: '├─ ';
-    color: #9a9a9a;
-    position: relative;
-    left: 10px; /* Сдвиг символа внутрь */
+/* Если у li есть вложенный список — это директория */
+.topics-list li:has(> .topics-list) > a::before {
+    content: "folder";
+    color: #f2c500;
 }
 
-ul ul li:last-child::before {
-    content: '└─ ';
+.topics-list li:has(> .topics-list) > a:hover::before {
+    color: #d4ab00;
 }
 
-/* Ссылки во вложенных списках */
-ul ul a {
-    padding: 2px 6px; /* Уменьшенный паддинг для компактности */
+
+/* ============================================================
+   Свёрнутая папка
+   ============================================================ */
+
+.topics-list li.collapsed > .topics-list {
+    display: none;
 }
 
-/* Курсор-подчеркивание для вложенных ссылок */
-ul ul a::after {
-    animation: blink 1s infinite;
-    opacity: 0;
-    color: #6a6a6a;
-}
 
-ul ul a:hover::after {
-    opacity: 1;
-    color: #c4c4c4;
-}
+/* ============================================================
+   Сообщение об ошибке / пустое состояние
+   ============================================================ */
 
-/* --- Если в будущем появятся списки третьего уровня --- */
-ul ul ul {
-    margin-left: 25px;
-    font-size: 1.05rem;
-}
-
-ul ul ul li::before {
-    left: 15px;
-}
-
-ul ul ul li {
-    padding-left: 12px;
+#topics > p,
+#topics > div:not(.topics-list) {
+    color: #6d6d6d;
+    padding: 8px 12px;
+    margin: 0;
 }

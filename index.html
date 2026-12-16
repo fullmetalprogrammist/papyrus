@@ -3,125 +3,75 @@
 <head>
     <title>Papyrus</title>
     <link rel="stylesheet" href="/papyrus/styles/main-page.css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 </head>
 <body>
     <div class="container">
-        <h1>fullmetalprogrammist база знаний<span class="cursor">_</span></h1>
-
-        <section id="auto-toc">
-            <!-- TOC STARTS HERE -->
-        <section>
-            <h2>Базы данных</h2>
-            <ul>
-                <li>
-                    <span>Общие темы по БД</span>
-                    <ul>
-                        <li>
-                            <a href="/papyrus/content/databases/common/indexes/">Индексы</a>
-                            <a href="/papyrus/content/databases/common/indexes/question.html">Вопросы</a>
-                        </li>
-                        <li>
-                            <a href="/papyrus/content/databases/common/normalization/">Нормализация</a>
-                        </li>
-                        <li>
-                            <a href="/papyrus/content/databases/common/transactions/">Транзакции</a>
-                            <a href="/papyrus/content/databases/common/transactions/question.html">Вопросы</a>
-                        </li>
-                    </ul>
-                </li>
-            </ul>
-        </section>
-        <section>
-            <h2>Java</h2>
-            <ul>
-                <li>
-                    <a href="/papyrus/content/java/drill/">Задачи на базовый синтаксис</a>
-                </li>
-            </ul>
-        </section>
-        <section>
-            <h2>Spring</h2>
-            <ul>
-                <li>
-                    <a href="/papyrus/content/java/spring-webmvc/">Spring Webmvc</a>
-                </li>
-                <li>
-                    <a href="/papyrus/content/java/spring-spring-boot/">Spring, Spring Boot</a>
-                    <a href="/papyrus/content/java/spring-spring-boot/question.html">Вопросы</a>
-                </li>
-            </ul>
-        </section>
-<!-- TOC ENDS HERE -->
-        </section>
-
-        <section>
-            <h2>Java</h2>
-            <ul>
-                <li><a href="/papyrus/content/java/drill/">Задачи на базовый синтаксис</a></li>
-                <li><a href="/papyrus/content/java/core/">Про джаву в целом</a></li>
-                <li><a href="/papyrus/content/java/concurrency/">Многопоточность</a></li>
-                <li><a href="/papyrus/content/java/collections/">Коллекции</a></li>
-                <li><a href="/papyrus/content/java/unit-testing/">JUnit, Mockito - Unit-тестирование</a></li>
-            </ul>
-        </section>
-
-        <section>
-            <h2>Микросервисы</h2>
-            <ul>
-                <li><a href="/papyrus/content/microservices/">Паттерны и терминология микросервисов</a></li>
-            </ul>
-        </section>
-
-        <section>
-            <h2>Базы данных</h2>
-            <ul>
-                <li>
-                    <a href="/papyrus/content/databases/common/stockroom/">Общие темы по БД</a>
-                    <ul>
-                        <li><a href="/papyrus/content/databases/common/transactions/">Транзакции</a></li>
-                        <li><a href="/papyrus/content/databases/common/indexes/">Индексы</a></li>
-                        <li><a href="/papyrus/content/databases/common/normalization/">Нормализация</a></li>
-                    </ul>
-                </li>
-                <li><a href="/papyrus/content/databases/postgres/">Postgres</a></li>
-                <li><a href="/papyrus/content/databases/oracle/">Oracle</a></li>
-            </ul>
-        </section>
-
-        <section>
-            <h2>Spring</h2>
-            <ul>
-                <li><a href="/papyrus/content/java/spring-spring-boot/">Spring, Spring Boot</a></li>
-                <li><a href="/papyrus/content/java/spring-webmvc/">Spring Webmvc</a></li>
-            </ul>
-        </section>
-
-        <section>
-            <h2>System Design</h2>
-            <ul>
-                <li><a href="/papyrus/">Under construction</a></li>
-            </ul>
-        </section>
-
-        <section>
-            <h2>Web</h2>
-            <ul>
-                <li><a href="/papyrus/content/web/common/">Общие понятия, терминология</a></li>
-                <li><a href="/papyrus/content/web/http/">HTTP</a></li>
-                <li><a href="/papyrus/content/web/jwt/">JWT</a></li>
-                <li><a href="/papyrus/content/web/oauth/">OAuth</a></li>
-                <li><a href="/papyrus/content/web/cors/">CORS</a></li>
-            </ul>
-        </section>
-
-        <section>
-            <h2>Tools</h2>
-            <ul>
-                <li><a href="/papyrus/content/tools/kafka/">Kafka</a></li>
-                <li><a href="/papyrus/content/tools/docker/">Docker</a></li>
-                <li><a href="/papyrus/content/tools/kubernetes/">Kubernetes</a></li>
-            </ul>
-        </section>
+        <h1 id="topics-title">Список вопросов по темам</h1>
+        <div id="topics"></div>
     </div>
+
+    <script>
+        const TOPICS_URL = '/papyrus/questions.json';
+
+        function renderTopics(nodes, container, depth = 0) {
+            const ul = document.createElement('ul');
+            ul.className = 'topics-list';
+
+            for (const node of nodes) {
+                const li = document.createElement('li');
+
+                const hasChildren = node.children && node.children.length;
+                let toggle = null;
+
+                // Кнопка-иконка слева от сущности (только у папок)
+                if (hasChildren) {
+                    toggle = document.createElement('button');
+                    toggle.type = 'button';
+                    toggle.className = 'toggle-btn';
+                    toggle.innerHTML = '<span class="material-icons">expand_more</span>';
+                    li.appendChild(toggle);
+                }
+
+                const a = document.createElement('a');
+                a.href = '/papyrus/cards.html?topicId=' + encodeURIComponent(node.id);
+                a.textContent = node.title;
+                li.appendChild(a);
+
+                if (hasChildren) {
+                    const childrenUl = renderTopics(node.children, container, depth + 1);
+                    li.appendChild(childrenUl);
+
+                    toggle.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const collapsed = li.classList.toggle('collapsed');
+                        childrenUl.style.display = collapsed ? 'none' : '';
+                        toggle.querySelector('.material-icons').textContent =
+                            collapsed ? 'chevron_right' : 'expand_more';
+                    });
+                }
+
+                ul.appendChild(li);
+            }
+
+            return ul;
+        }
+
+        fetch(TOPICS_URL)
+            .then(r => {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+            })
+            .then(data => {
+                const root = document.getElementById('topics');
+                const topics = data.topics ? [data.topics] : [];
+                root.appendChild(renderTopics(topics, root));
+            })
+            .catch(err => {
+                const root = document.getElementById('topics');
+                root.textContent = 'Не удалось загрузить темы: ' + err.message;
+            });
+    </script>
 </body>
 </html>

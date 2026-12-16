@@ -1,0 +1,81 @@
+{
+  "basePath": "https://github.com/fullmetalprogrammist/papyrus/blob/main",
+  "topics": {
+    "id": "content",
+    "title": "content",
+    "type": "folder",
+    "children": [
+      {
+        "id": "content/databases",
+        "title": "databases",
+        "type": "folder",
+        "children": [
+          {
+            "id": "content/databases/common",
+            "title": "common",
+            "type": "folder",
+            "children": [
+              {
+                "id": "content/databases/common/indexes",
+                "title": "indexes",
+                "type": "folder",
+                "children": [
+                  {
+                    "id": "content/databases/common/indexes/Индексы.md",
+                    "title": "Индексы",
+                    "type": "file",
+                    "children": []
+                  },
+                  {
+                    "id": "content/databases/common/indexes/02 - Планировщик.md",
+                    "title": "Планировщик",
+                    "type": "file",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "01a255a4-d359-7ecf-99e7-c5f867e8c44e",
+      "text": "Что показывает секция Buffers в выводе планировщика? Что значит hit и read показатели?",
+      "path": "content/databases/common/indexes/02 - Планировщик.md#что-показывает",
+      "topicId": "content/databases/common/indexes/02 - Планировщик.md"
+    },
+    {
+      "id": "01a255a5-94a0-7367-a0b1-98375713dcde",
+      "text": "Какие типы буферов можно увидеть в планировщике и что они значат?",
+      "path": "content/databases/common/indexes/02 - Планировщик.md#типы-буферов",
+      "topicId": "content/databases/common/indexes/02 - Планировщик.md"
+    },
+    {
+      "id": "01a2550b-700a-797f-b0f0-b1fafe87899e",
+      "text": "Таблица, строка, страница - как связаны?",
+      "path": "content/databases/common/indexes/Индексы.md#организация-данных",
+      "topicId": "content/databases/common/indexes/Индексы.md"
+    },
+    {
+      "id": "01a2550b-82f5-7fe1-839f-74172ff16946",
+      "text": "Указатели на строки, сами строки - как хранятся внутри страницы?",
+      "path": "content/databases/common/indexes/Индексы.md#организация-данных",
+      "topicId": "content/databases/common/indexes/Индексы.md"
+    },
+    {
+      "id": "01a2550b-9631-7459-a29b-9831a245622a",
+      "text": "Из чего состоит указатель на строку?",
+      "path": "content/databases/common/indexes/Индексы.md#организация-данных",
+      "topicId": "content/databases/common/indexes/Индексы.md"
+    },
+    {
+      "id": "01a2550b-a55f-712c-9a18-75d93e40f06b",
+      "text": "Что такое ctid?",
+      "path": "content/databases/common/indexes/Индексы.md#организация-данных",
+      "topicId": "content/databases/common/indexes/Индексы.md"
+    }
+  ]
+}

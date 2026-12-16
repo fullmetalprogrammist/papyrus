@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Papyrus</title>
+    <!-- <link rel="stylesheet" href="/papyrus/styles/main-page.css"> -->
+    <link rel="stylesheet" href="/papyrus/styles/cards.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <script src="/papyrus/scripts/fsrs.js"></script>
+    <script src="/papyrus/scripts/questions-render.js" defer></script>
+</head>
+<body>
+    <div class="container">
+        <h1 id="topic-title"></h1>
+        <div id="questions"></div>
+    </div>
+
+    <div class="bottom-bar">
+        <div class="bottom-section bottom-nav">
+            <a class="btn-icon" href="/papyrus/" title="Домой">
+                <span class="material-icons">home</span>
+            </a>
+        </div>
+
+        <div class="bottom-section bottom-order">
+            <select id="order-select">
+                <option value="fsrs">FSRS</option>
+                <option disabled>──────────</option>
+                <option value="unrated">Не оцененные</option>
+                <option disabled>──────────</option>
+                <option value="hard">Сложные</option>
+                <option value="good">Обычные</option>
+                <option value="easy">Легкие</option>
+                <option disabled>──────────</option>
+                <option value="crit">Важные</option>
+                <option value="common">Обычные</option>
+                <option value="misc">Дополнительные</option>
+            </select>
+            <button class="btn-icon" id="shuffle-btn" title="Перемешать">
+                <span class="material-icons">shuffle</span>
+            </button>
+        </div>
+
+        <div class="bottom-section bottom-counter">
+            <span id="counter">0 / 0</span>
+        </div>
+
+        <div class="bottom-section bottom-reset">
+            <button class="btn-icon" id="reset-btn" title="Сбросить прогресс">
+                <span class="material-icons">delete</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Невидимый шаблон карточки -->
+    <template id="card-template">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-topic"></div>
+                <div class="card-meta">
+                    <span class="difficulty-badge" hidden></span>
+                    <span class="card-time" hidden></span>
+                </div>
+            </div>
+            <div class="card-body"></div>
+            <div class="card-menu">
+                <div class="difficulty-section">
+                    <button class="btn-again" data-code="again" title="Не смог вспомнить"></button>
+                    <button class="btn-hard"  data-code="hard"  title="Сложный"></button>
+                    <button class="btn-good"  data-code="good"  title="Средний"></button>
+                    <button class="btn-easy"  data-code="easy"  title="Легкий"></button>
+                </div>
+                <div class="importance-section">
+                    <select>
+                        <option value="" disabled>— важность —</option>
+                        <option value="crit">Важный</option>
+                        <option value="common">Обычный</option>
+                        <option value="misc">Дополнительный</option>
+                    </select>
+                </div>
+                <div class="answer-section">
+                    <a class="btn-open-new" target="_blank" rel="noopener" title="Открыть ответ">
+                        <span class="material-icons">open_in_new</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </template>
+</body>
+</html>

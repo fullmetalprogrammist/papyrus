@@ -1,6 +1,4 @@
 ---
-key: spring-mvc
-path: ["Spring"]
 title: "Spring Webmvc"
 ---
 

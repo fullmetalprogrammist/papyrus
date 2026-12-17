@@ -1,4 +1,73 @@
 /* ============================================================
+   Переменные
+   ============================================================ */
+
+:root {
+    /* Базовые */
+    --font-size: 15px;
+    --line-height: 1.45;
+    --text: #1e1e1e;
+    --bg: #f3f3f3;
+    --border: #dcdcdc;
+    --muted: #6d6d6d;
+    --accent: #0078d4;
+    --accent-dark: #006cbd;
+    --accent-active: #005a9e;
+    --header-bg: #e8f1fb;
+    --header-border: #cfe0f3;
+    --bar-bg: #f0f0f0;
+
+    /* Отступы */
+    --container-pad: 20px 16px 32px;
+    --card-pad: 14px;
+    --card-gap: 75px;
+    --title-margin: 20px;
+    --title-pad: 8px;
+    --header-pad: 6px 12px;
+    --header-margin: -14px -14px 10px -14px;
+    --body-margin: 14px;
+    --menu-gap: 10px;
+    --menu-pad-top: 10px;
+    --bar-gap: 12px;
+    --bar-pad: 8px 16px;
+
+    /* Размеры */
+    --card-width: 650px;
+    --title-size: 1.5em;
+    --header-size: 0.85em;
+    --body-size: 1em;
+    --time-size: 0.9em;
+    --badge-w: 18px;
+    --badge-h: 12px;
+    --badge-gap: 8px;
+
+    /* Кнопки меню карточки */
+    --btn-w: 44px;
+    --btn-h: 26px;
+
+    /* Селект важности */
+    --select-h: 26px;
+    --select-pad: 0 6px;
+    --select-size: 0.85em;
+
+    /* Иконка в кнопке ответа */
+    --icon-size: 18px;
+
+    /* Нижнее меню */
+    --bar-select-h: 34px;
+    --bar-select-pad: 0 8px;
+    --bar-select-size: 0.9em;
+    --bar-counter-size: 0.9em;
+    --bar-icon-w: 34px;
+    --bar-icon-h: 34px;
+    --bar-icon-size: 20px;
+
+    /* Место под нижнее меню */
+    --body-pad-bottom: 64px;
+}
+
+
+/* ============================================================
    Базовые сбросы и типографика
    ============================================================ */
 
@@ -13,11 +82,12 @@ html, body {
 
 body {
     font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-    font-size: 15px;
-    line-height: 1.45;
-    color: #1e1e1e;
-    background: #f3f3f3;
-    padding-bottom: 64px; /* место под нижнее меню */
+    font-size: var(--font-size);
+    line-height: var(--line-height);
+    color: var(--text);
+    background: var(--bg);
+    padding-bottom: var(--body-pad-bottom);
+    -webkit-text-size-adjust: 100%;
 }
 
 
@@ -28,7 +98,7 @@ body {
 .container {
     max-width: 900px;
     margin: 0 auto;
-    padding: 20px 16px 32px;
+    padding: var(--container-pad);
 }
 
 
@@ -37,13 +107,13 @@ body {
    ============================================================ */
 
 #topic-title {
-    margin: 0 0 20px;
-    font-size: 1.5em;
+    margin: 0 0 var(--title-margin);
+    font-size: var(--title-size);
     font-weight: 600;
-    color: #1e1e1e;
+    color: var(--text);
     line-height: 1.3;
     border-bottom: 1px solid #e0e0e0;
-    padding-bottom: 8px;
+    padding-bottom: var(--title-pad);
 }
 
 
@@ -54,25 +124,26 @@ body {
 #questions {
     display: flex;
     flex-direction: column;
-    gap: 75px;
+    gap: var(--card-gap);
 }
 
 #questions > p,
 #questions > div:not(.card) {
-    color: #6d6d6d;
+    color: var(--muted);
 }
+
 
 /* ============================================================
    Карточка
    ============================================================ */
 
 .card {
-    border: 1px solid #dcdcdc;
+    border: 1px solid var(--border);
     border-radius: 2px;
-    padding: 14px;
+    padding: var(--card-pad);
     background: #ffffff;
     box-shadow: none;
-    width: 650px;
+    width: var(--card-width);
     margin: 0 auto;
 }
 
@@ -85,13 +156,13 @@ body {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    padding: 6px 12px;
-    margin: -14px -14px 10px -14px;
-    background: #e8f1fb;
-    border-bottom: 1px solid #cfe0f3;
+    padding: var(--header-pad);
+    margin: var(--header-margin);
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--header-border);
     border-radius: 2px 2px 0 0;
-    font-size: 0.85em;
-    color: #1e1e1e;
+    font-size: var(--header-size);
+    color: var(--text);
 }
 
 .card-topic {
@@ -99,26 +170,26 @@ body {
     word-break: break-all;
     text-align: left;
     align-self: flex-start;
-    color: #1e1e1e;
+    color: var(--text);
 }
 
 .card-meta {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--badge-gap);
     margin-left: auto;
     white-space: nowrap;
     flex-wrap: wrap;
     justify-content: flex-end;
-    color: #1e1e1e;
+    color: var(--text);
     font-weight: 600;
 }
 
 .difficulty-badge {
     display: inline-block;
     flex: 0 0 auto;
-    width: 18px;
-    height: 12px;
+    width: var(--badge-w);
+    height: var(--badge-h);
     border-radius: 1px;
     font-size: 0;
     line-height: 0;
@@ -131,8 +202,8 @@ body {
 .difficulty-easy  { background: #2e9e5b; }
 
 .card-time {
-    font-size: 0.9em;
-    color: #1e1e1e;
+    font-size: var(--time-size);
+    color: var(--text);
     font-weight: 600;
 }
 
@@ -142,11 +213,11 @@ body {
    ============================================================ */
 
 .card-body {
-    font-size: 1em;
+    font-size: var(--body-size);
     line-height: 1.5;
-    margin: 0 0 14px 0;
+    margin: 0 0 var(--body-margin) 0;
     padding: 4px 0;
-    color: #1e1e1e;
+    color: var(--text);
 }
 
 
@@ -157,17 +228,16 @@ body {
 .card-menu {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--menu-gap);
     flex-wrap: wrap;
-    padding-top: 10px;
+    padding-top: var(--menu-pad-top);
     border-top: 1px solid #e8e8e8;
 }
 
-/* Единый вид всех кнопок меню */
 .card-menu button,
 .card-menu .btn-open-new {
-    width: 44px;
-    height: 26px;
+    width: var(--btn-w);
+    height: var(--btn-h);
     padding: 0;
     border-radius: 2px;
     border: 1px solid #c8c8c8;
@@ -184,7 +254,7 @@ body {
 
 .card-menu button:hover,
 .card-menu .btn-open-new:hover {
-    border-color: #0078d4;
+    border-color: var(--accent);
 }
 
 
@@ -208,19 +278,19 @@ body {
    ============================================================ */
 
 .importance-section select {
-    height: 26px;
-    padding: 0 6px;
+    height: var(--select-h);
+    padding: var(--select-pad);
     border-radius: 2px;
     border: 1px solid #c8c8c8;
-    font-size: 0.85em;
+    font-size: var(--select-size);
     box-sizing: border-box;
     background: #ffffff;
-    color: #1e1e1e;
+    color: var(--text);
 }
 
 .importance-section select:focus {
-    outline: 1px solid #0078d4;
-    border-color: #0078d4;
+    outline: 1px solid var(--accent);
+    border-color: var(--accent);
 }
 
 
@@ -233,23 +303,23 @@ body {
 }
 
 .btn-open-new {
-    background: #0078d4;
-    border-color: #006cbd;
+    background: var(--accent);
+    border-color: var(--accent-dark);
     color: #ffffff;
     text-decoration: none;
 }
 
 .btn-open-new:hover {
-    background: #006cbd;
-    border-color: #006cbd;
+    background: var(--accent-dark);
+    border-color: var(--accent-dark);
 }
 
 .btn-open-new:active {
-    background: #005a9e;
+    background: var(--accent-active);
 }
 
 .btn-open-new .material-icons {
-    font-size: 18px;
+    font-size: var(--icon-size);
     line-height: 1;
     color: #ffffff;
 }
@@ -266,10 +336,10 @@ body {
     bottom: 0;
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 8px 16px;
-    background: #f0f0f0;
-    border-top: 1px solid #dcdcdc;
+    gap: var(--bar-gap);
+    padding: var(--bar-pad);
+    background: var(--bar-bg);
+    border-top: 1px solid var(--border);
     box-shadow: none;
     z-index: 100;
 }
@@ -292,24 +362,24 @@ body {
 
 .bottom-order select {
     flex: 1 1 auto;
-    height: 34px;
-    padding: 0 8px;
+    height: var(--bar-select-h);
+    padding: var(--bar-select-pad);
     border: 1px solid #c8c8c8;
     border-radius: 2px;
-    font-size: 0.9em;
+    font-size: var(--bar-select-size);
     background: #ffffff;
-    color: #1e1e1e;
+    color: var(--text);
 }
 
 .bottom-order select:focus {
-    outline: 1px solid #0078d4;
-    border-color: #0078d4;
+    outline: 1px solid var(--accent);
+    border-color: var(--accent);
 }
 
 .bottom-counter {
     flex: 0 0 auto;
-    font-size: 0.9em;
-    color: #1e1e1e;
+    font-size: var(--bar-counter-size);
+    color: var(--text);
     white-space: nowrap;
     font-family: "Consolas", monospace;
 }
@@ -322,8 +392,8 @@ body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
+    width: var(--bar-icon-w);
+    height: var(--bar-icon-h);
     padding: 0;
     border: 1px solid #c8c8c8;
     border-radius: 2px;
@@ -337,15 +407,85 @@ body {
 
 .btn-icon:hover {
     background: #e5f1fb;
-    border-color: #0078d4;
+    border-color: var(--accent);
 }
 
 .btn-icon .material-icons {
-    font-size: 20px;
+    font-size: var(--bar-icon-size);
     line-height: 1;
 }
 
-/* чтобы карточки не уходили под нижнее меню */
-body {
-    padding-bottom: 64px;
+
+/* ============================================================
+   Мобильная адаптивность — только переопределяем переменные
+   ============================================================ */
+
+@media (max-width: 700px) {
+
+    :root {
+        --container-pad: 10px 8px 16px;
+        --card-pad: 10px;
+        --card-gap: 24px;
+        --title-margin: 12px;
+        --title-pad: 6px;
+        --title-size: 1.25em;
+        --header-pad: 6px 8px;
+        --header-margin: -10px -10px 8px -10px;
+        --header-size: 0.8em;
+        --body-margin: 10px;
+        --body-size: 15px;
+        --menu-gap: 6px;
+        --menu-pad-top: 8px;
+        --badge-w: 16px;
+        --badge-h: 10px;
+        --badge-gap: 6px;
+        --time-size: 0.95em;
+        --card-width: 100%;
+
+        --btn-w: 36px;
+        --btn-h: 24px;
+        --select-h: 24px;
+        --select-size: 0.75em;
+        --icon-size: 17px;
+
+        --bar-gap: 6px;
+        --bar-pad: 5px 8px;
+        --bar-select-h: 30px;
+        --bar-select-pad: 0 4px;
+        --bar-select-size: 0.8em;
+        --bar-counter-size: 0.75em;
+        --bar-icon-w: 30px;
+        --bar-icon-h: 30px;
+        --bar-icon-size: 19px;
+
+        --body-pad-bottom: 56px;
+    }
+}
+
+
+@media (max-width: 360px) {
+
+    :root {
+        --container-pad: 8px 6px 12px;
+        --card-pad: 8px;
+        --card-gap: 18px;
+        --title-size: 1.15em;
+        --header-pad: 5px 6px;
+        --header-margin: -8px -8px 6px -8px;
+        --body-size: 14px;
+
+        --btn-w: 34px;
+        --btn-h: 22px;
+        --select-h: 22px;
+        --select-size: 0.7em;
+
+        --bar-gap: 4px;
+        --bar-pad: 4px 6px;
+        --bar-select-h: 28px;
+        --bar-select-size: 0.75em;
+        --bar-counter-size: 0.7em;
+        --bar-icon-w: 28px;
+        --bar-icon-h: 28px;
+        --bar-icon-size: 18px;
+    }
 }

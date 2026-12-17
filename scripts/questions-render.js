@@ -91,9 +91,13 @@ function applyFsrsRating(questionId, difficultyCode) {
 
 function timeAgo(value) {
     if (!value) return '';
-    const ratedMs = typeof value === 'number'
-        ? value * 1000
-        : new Date(value).getTime();
+    let ratedMs;
+    if (typeof value === 'number') {
+        ratedMs = value * 1000;
+    } else {
+        const local = String(value).replace(/Z$/, '');
+        ratedMs = new Date(local).getTime();
+    }
     const diff = Math.floor((Date.now() - ratedMs) / 1000);
     if (diff < 60) return '1m ago';
     const minutes = Math.floor(diff / 60);
@@ -106,7 +110,7 @@ function timeAgo(value) {
 
 function nextReviewLabel(fsrsCard) {
     if (!fsrsCard || !fsrsCard.due) return '';
-    const due = new Date(fsrsCard.due);
+    const due = new Date(String(fsrsCard.due).replace(/Z$/, ''));
     const diffMs = due.getTime() - Date.now();
     if (diffMs <= 0) return 'след. повтор: сейчас';
 
@@ -172,10 +176,11 @@ function updateMeta(card, id) {
 
     time.innerHTML = '';
 
-    if (rating.ratedAt) {
+    const prevSource = rating.fsrsCard && rating.fsrsCard.last_review;
+    if (prevSource) {
         const prev = document.createElement('span');
         prev.className = 'time-prev';
-        prev.textContent = 'пред. повтор: ' + timeAgo(rating.ratedAt);
+        prev.textContent = 'пред. повтор: ' + timeAgo(prevSource);
         time.appendChild(prev);
     }
 

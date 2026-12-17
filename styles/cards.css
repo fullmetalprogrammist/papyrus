@@ -207,6 +207,19 @@ body {
     font-weight: 600;
 }
 
+.card-time .time-prev {
+    color: #b6c4b4;
+}
+
+.card-time .time-next {
+    color: #f2c500;
+}
+
+.card-time .time-prev + .time-next::before {
+    content: ' · ';
+    color: #b6c4b4;
+}
+
 
 /* ============================================================
    Тело карточки

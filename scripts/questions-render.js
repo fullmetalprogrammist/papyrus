@@ -170,21 +170,24 @@ function updateMeta(card, id) {
         badge.hidden = true;
     }
 
-    const parts = [];
+    time.innerHTML = '';
+
     if (rating.ratedAt) {
-        parts.push('пред. повтор: ' + timeAgo(rating.ratedAt));
-    }
-    const nextLabel = nextReviewLabel(rating.fsrsCard);
-    if (nextLabel) {
-        parts.push(nextLabel);
+        const prev = document.createElement('span');
+        prev.className = 'time-prev';
+        prev.textContent = 'пред. повтор: ' + timeAgo(rating.ratedAt);
+        time.appendChild(prev);
     }
 
-    if (parts.length) {
-        time.hidden = false;
-        time.textContent = parts.join(' · ');
-    } else {
-        time.hidden = true;
+    const nextLabel = nextReviewLabel(rating.fsrsCard);
+    if (nextLabel) {
+        const next = document.createElement('span');
+        next.className = 'time-next';
+        next.textContent = nextLabel;
+        time.appendChild(next);
     }
+
+    time.hidden = !time.children.length;
 }
 
 function renderQuestions(questions, basePath) {

@@ -91,13 +91,9 @@ function applyFsrsRating(questionId, difficultyCode) {
 
 function timeAgo(value) {
     if (!value) return '';
-    let ratedMs;
-    if (typeof value === 'number') {
-        ratedMs = value * 1000;
-    } else {
-        const local = String(value).replace(/Z$/, '');
-        ratedMs = new Date(local).getTime();
-    }
+    const ratedMs = typeof value === 'number'
+        ? value * 1000
+        : new Date(value).getTime();
     const diff = Math.floor((Date.now() - ratedMs) / 1000);
     if (diff < 60) return '1m ago';
     const minutes = Math.floor(diff / 60);
@@ -110,7 +106,7 @@ function timeAgo(value) {
 
 function nextReviewLabel(fsrsCard) {
     if (!fsrsCard || !fsrsCard.due) return '';
-    const due = new Date(String(fsrsCard.due).replace(/Z$/, ''));
+    const due = new Date(fsrsCard.due);
     const diffMs = due.getTime() - Date.now();
     if (diffMs <= 0) return 'след. повтор: сейчас';
 

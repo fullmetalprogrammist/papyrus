@@ -22,7 +22,8 @@ function slugify(heading) {
     .trim()
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\s-]/gu, '')
-    .replace(/\s+/g, '-');
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 function parseFrontMatter(text) {
@@ -44,52 +45,68 @@ function parseFrontMatter(text) {
   return { data, body: text.slice(m[0].length) };
 }
 
-// --- вопросы ---
+// --- вопросы + заголовки ---
 
 const QUESTION_RE = /\[:question:\]\(([^)]+)\)\s*(.+)/;
 const HEADING_RE = /^(#{1,6})\s+(.+)$/;
 
+/**
+ * Извлекает вопросы из тела файла вместе со стеком заголовков,
+ * актуальным на момент вопроса.
+ * @returns {Array<{id:string,text:string,path:string,headings:Array<{level:number,text:string,slug:string}>}>}
+ */
 function extractQuestions(filePath, body) {
   const questions = [];
   const lines = body.split(/\r?\n/);
   const headingStack = [];
+  let inFence = false;
+  let fenceMarker = null;
 
-  for (const line of lines) {
-    const h = line.match(HEADING_RE);
+  for (const rawLine of lines) {
+    const fenceMatch = rawLine.match(/^\s*(```+|~~~+)/);
+    if (fenceMatch) {
+      if (!inFence) {
+        inFence = true;
+        fenceMarker = fenceMatch[1][0];
+      } else if (fenceMatch[1][0] === fenceMarker) {
+        inFence = false;
+        fenceMarker = null;
+      }
+      continue;
+    }
+    if (inFence) continue;
+
+    const h = rawLine.match(HEADING_RE);
     if (h) {
       const level = h[1].length;
-      const slug = slugify(h[2]);
+      const text = h[2].trim();
       while (headingStack.length && headingStack[headingStack.length - 1].level >= level) {
         headingStack.pop();
       }
-      headingStack.push({ level, slug });
+      headingStack.push({ level, text, slug: slugify(text) });
       continue;
     }
 
-    const q = line.match(QUESTION_RE);
+    const q = rawLine.match(QUESTION_RE);
     if (q) {
       const id = q[1].trim();
       const text = q[2].trim();
       const anchor = headingStack.length ? headingStack[headingStack.length - 1].slug : '';
       const questionPath = anchor ? `${filePath}#${anchor}` : filePath;
 
-      const topicIds = [filePath];
-      let cur = path.dirname(filePath);
-      while (cur && cur.startsWith(CONTENT_DIR)) {
-        topicIds.push(toContentPath(cur));
-        const parent = path.dirname(cur);
-        if (parent === cur) break;
-        cur = parent;
-      }
-
-      questions.push({ id, text, path: questionPath, topicId: filePath });
+      questions.push({
+        id,
+        text,
+        path: questionPath,
+        headings: headingStack.map(h => ({ ...h })),
+      });
     }
   }
 
   return questions;
 }
 
-// --- обход ---
+// --- обход файлов ---
 
 function walkFiles(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -102,26 +119,93 @@ function walkFiles(dir, out = []) {
 
 // --- сборка ---
 
-const questionsByFile = new Map(); // contentPath -> questions[]
+const questionsByFile = new Map(); // contentPath -> [{id,text,path,headings}]
 const titleByFile = new Map();     // contentPath -> title
+const headersByFile = new Map();   // contentPath -> number|null
 const allQuestions = [];
 
 for (const file of walkFiles(CONTENT_DIR)) {
   const raw = fs.readFileSync(file, 'utf8');
   const { data, body } = parseFrontMatter(raw);
   const contentFilePath = toContentPath(file);
+
+  const headersRaw = data.headers;
+  const headersNum = headersRaw !== undefined && headersRaw !== ''
+    ? Number.parseInt(String(headersRaw), 10)
+    : null;
+  const headers = (headersNum !== null && Number.isFinite(headersNum) && headersNum >= 0)
+    ? headersNum
+    : null;
+
   const qs = extractQuestions(contentFilePath, body);
   if (qs.length) {
     questionsByFile.set(contentFilePath, qs);
-    titleByFile.set(
-      contentFilePath,
-      data.title || path.basename(file, '.md')
-    );
-    allQuestions.push(...qs);
+    titleByFile.set(contentFilePath, data.title || path.basename(file, '.md'));
+    headersByFile.set(contentFilePath, headers);
   }
 }
 
-// дерево только по файлам с вопросами + их родительским директориям
+// --- построение header-тем ---
+
+/**
+ * Строит дерево header-тем для файла и распределяет вопросы по topicId.
+ * Возвращает { node, questions: [{id,text,path,topicId}] }.
+ */
+function buildHeaderTopics(fileTopicId, qs, maxLevel) {
+  const fileTitle = fileTopicId.split('/').pop().replace(/\.md$/i, '');
+  const rootNode = {
+    id: fileTopicId,
+    title: fileTitle,
+    type: 'file',
+    children: [],
+  };
+
+  const nodeById = new Map();
+  nodeById.set(fileTopicId, rootNode);
+
+  const getOrCreateHeaderNode = (parentNode, heading) => {
+    const id = parentNode.id + '/' + heading.slug;
+    let node = nodeById.get(id);
+    if (!node) {
+      node = {
+        id,
+        title: heading.text,
+        type: 'header',
+        children: [],
+      };
+      parentNode.children.push(node);
+      nodeById.set(id, node);
+    }
+    return node;
+  };
+
+  const questions = [];
+
+  for (const q of qs) {
+    const filtered = q.headings.filter(h => maxLevel === 0 || h.level <= maxLevel);
+
+    let topicId = fileTopicId;
+    if (filtered.length > 0) {
+      let parent = rootNode;
+      for (const h of filtered) {
+        parent = getOrCreateHeaderNode(parent, h);
+      }
+      topicId = parent.id;
+    }
+
+    questions.push({
+      id: q.id,
+      text: q.text,
+      path: q.path,
+      topicId,
+    });
+  }
+
+  return { node: rootNode, questions };
+}
+
+// --- дерево тем ---
+
 function buildTopicTree(dir) {
   const entries = fs.readdirSync(dir, { withFileTypes: true });
   const children = [];
@@ -134,12 +218,29 @@ function buildTopicTree(dir) {
     } else if (e.isFile() && e.name.endsWith('.md')) {
       const cp = toContentPath(full);
       if (questionsByFile.has(cp)) {
-        children.push({
-          id: cp,
-          title: titleByFile.get(cp),
-          type: 'file',
-          children: [],
-        });
+        const headers = headersByFile.get(cp);
+        const qs = questionsByFile.get(cp);
+
+        if (headers !== null) {
+          const { node, questions } = buildHeaderTopics(cp, qs, headers);
+          children.push(node);
+          allQuestions.push(...questions);
+        } else {
+          children.push({
+            id: cp,
+            title: titleByFile.get(cp),
+            type: 'file',
+            children: [],
+          });
+          for (const q of qs) {
+            allQuestions.push({
+              id: q.id,
+              text: q.text,
+              path: q.path,
+              topicId: cp,
+            });
+          }
+        }
       }
     }
   }

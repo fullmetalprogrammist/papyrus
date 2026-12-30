@@ -29,7 +29,14 @@
                         "id": "content/databases/common/indexes/Индексы.md/организация данных",
                         "title": "Организация данных",
                         "type": "header",
-                        "children": []
+                        "children": [
+                          {
+                            "id": "content/databases/common/indexes/Индексы.md/организация данных/бубубу",
+                            "title": "Бубубу",
+                            "type": "header",
+                            "children": []
+                          }
+                        ]
                       }
                     ]
                   },
@@ -63,26 +70,26 @@
     {
       "id": "01a2550b-700a-797f-b0f0-b1fafe87899e",
       "text": "Таблица, строка, страница - как связаны?",
-      "path": "content/databases/common/indexes/Индексы.md#организация данных",
-      "topicId": "content/databases/common/indexes/Индексы.md/организация данных"
+      "path": "content/databases/common/indexes/Индексы.md#бубубу",
+      "topicId": "content/databases/common/indexes/Индексы.md/организация данных/бубубу"
     },
     {
       "id": "01a2550b-82f5-7fe1-839f-74172ff16946",
       "text": "Указатели на строки, сами строки - как хранятся внутри страницы?",
-      "path": "content/databases/common/indexes/Индексы.md#организация данных",
-      "topicId": "content/databases/common/indexes/Индексы.md/организация данных"
+      "path": "content/databases/common/indexes/Индексы.md#бубубу",
+      "topicId": "content/databases/common/indexes/Индексы.md/организация данных/бубубу"
     },
     {
       "id": "01a2550b-9631-7459-a29b-9831a245622a",
       "text": "Из чего состоит указатель на строку?",
-      "path": "content/databases/common/indexes/Индексы.md#организация данных",
-      "topicId": "content/databases/common/indexes/Индексы.md/организация данных"
+      "path": "content/databases/common/indexes/Индексы.md#бубубу",
+      "topicId": "content/databases/common/indexes/Индексы.md/организация данных/бубубу"
     },
     {
       "id": "01a2550b-a55f-712c-9a18-75d93e40f06b",
       "text": "Что такое ctid?",
-      "path": "content/databases/common/indexes/Индексы.md#организация данных",
-      "topicId": "content/databases/common/indexes/Индексы.md/организация данных"
+      "path": "content/databases/common/indexes/Индексы.md#бубубу",
+      "topicId": "content/databases/common/indexes/Индексы.md/организация данных/бубубу"
     }
   ]
 }
